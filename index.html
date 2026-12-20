@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alcides Barbearia — Agendamento e Fidelidade</title>
+    <meta name="description" content="Agende seu horário na Alcides Barbearia e acompanhe sua fidelidade.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Alcides Barbearia — Agendamento e Fidelidade">
+    <meta property="og:description" content="Agende seu horário na Alcides Barbearia e acompanhe sua fidelidade.">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Alcides Barbearia — Agendamento e Fidelidade">
+    <meta name="twitter:description" content="Agende seu horário na Alcides Barbearia e acompanhe sua fidelidade.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        matte: '#0a0a0a',
+                        charcoal: '#141414',
+                        surface: '#1a1a1a',
+                        subtle: '#262626',
+                        ice: '#f5f5f5',
+                        slateMuted: '#94a3b8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #f5f5f5;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #262626; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #404040; }
+
+        .loyalty-card {
+            background: linear-gradient(145deg, #1e1e1e 0%, #111111 65%, #161616 100%);
+            border: 1px solid rgba(245, 245, 245, 0.12);
+            box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.9);
+        }
+        .stamp-filled {
+            background: linear-gradient(135deg, #f5f5f5 0%, #d4d4d8 100%);
+            color: #0a0a0a;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeInUp 0.28s ease-out forwards; }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .toast-in { animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body class="min-h-screen bg-matte text-ice selection:bg-ice selection:text-matte">
+
+    <!-- Container de Notificações (Toast) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-3 max-w-sm w-[calc(100%-2rem)] sm:w-full pointer-events-none"></div>
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 1: PÁGINA PÚBLICA DO CLIENTE                                       -->
+    <!-- ======================================================================= -->
+    <div id="view-client" class="min-h-screen flex flex-col">
+        <!-- Cabeçalho -->
+        <header class="sticky top-0 z-40 bg-matte/90 backdrop-blur-md border-b border-subtle">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+                <a href="#client-top" class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-ice text-matte flex items-center justify-center">
+                        <i data-lucide="scissors" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-base sm:text-lg tracking-tight text-ice block leading-none">
+                            Alcides Barbearia
+                        </span>
+                        <span class="text-[10px] text-slateMuted uppercase tracking-[0.18em] block mt-1">
+                            Agendamento e Fidelidade
+                        </span>
+                    </div>
+                </a>
+
+                <nav class="hidden sm:flex items-center gap-6 text-sm text-zinc-400">
+                    <a href="#servicos" class="hover:text-ice transition-colors">Serviços</a>
+                    <a href="#agendamento" class="hover:text-ice transition-colors">Agendamento</a>
+                    <a href="#fidelidade" class="hover:text-ice transition-colors">Fidelidade</a>
+                </nav>
+
+                <a href="#agendamento" class="bg-ice hover:bg-zinc-200 text-matte font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl transition-colors">
+                    Agendar
+                </a>
+            </div>
+        </header>
+
+        <main id="client-top" class="flex-1">
+            <!-- Hero -->
+            <section class="border-b border-subtle">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-charcoal border border-subtle text-xs text-zinc-300 mb-6">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span>Terça a Sábado • 08:00 às 20:00</span>
+                            <span class="text-zinc-600">•</span>
+                            <span class="text-zinc-400">Dom e Seg fechado</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-ice leading-[1.12]">
+                            Estilo clássico, atendimento no horário marcado.
+                        </h1>
+                        <p class="mt-4 text-sm sm:text-base text-zinc-400 leading-relaxed">
+                            Escolha seus serviços, reserve seu horário direto na nossa agenda e acumule selos no seu Cartão Fidelidade digital. A cada 9 cortes pagos, o 10º é grátis.
+                        </p>
+                        <div class="mt-7 flex flex-wrap gap-3">
+                            <a href="#agendamento" class="inline-flex items-center gap-2 bg-ice text-matte font-semibold text-sm px-6 py-3 rounded-xl hover:bg-zinc-200 transition-colors">
+                                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                                Agendar Horário
+                            </a>
+                            <a href="#fidelidade" class="inline-flex items-center gap-2 bg-charcoal text-ice border border-subtle font-medium text-sm px-6 py-3 rounded-xl hover:border-zinc-500 transition-colors">
+                                <i data-lucide="award" class="w-4 h-4 text-slateMuted"></i>
+                                Meu Cartão Fidelidade
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção 1: Serviços & Valores -->
+            <section id="servicos" class="py-16 border-b border-subtle scroll-mt-16">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slateMuted mb-1.5">Tabela de Preços</p>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-ice">Serviços & Valores</h2>
+                        </div>
+                        <p class="text-xs sm:text-sm text-zinc-400">
+                            Selecione um ou mais serviços. O total é somado automaticamente.
+                        </p>
+                    </div>
+                    <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            </section>
+
+            <!-- Seção 2: Agendamento Inteligente -->
+            <section id="agendamento" class="py-16 border-b border-subtle scroll-mt-16">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slateMuted mb-1.5">Agenda Online</p>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-ice">Agendamento Inteligente</h2>
+                        </div>
+                        <span class="inline-flex items-center gap-2 text-xs text-zinc-300 bg-charcoal border border-subtle px-3.5 py-2 rounded-xl w-fit">
+                            <i data-lucide="calendar-check" class="w-4 h-4 text-slateMuted"></i>
+                            Próximas 3 semanas • Ter–Sáb
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Seletor Visual de Dias + Horários -->
+                        <div class="lg:col-span-7 bg-charcoal border border-subtle rounded-2xl p-5 sm:p-6 space-y-6">
+                            <div>
+                                <div class="flex items-center justify-between gap-3 mb-4">
+                                    <div>
+                                        <h3 class="text-sm sm:text-base font-semibold text-ice">1. Selecione o Dia</h3>
+                                        <p class="text-xs text-zinc-400 mt-0.5">Domingos e segundas-feiras bloqueados automaticamente.</p>
+                                    </div>
+                                    <span id="selected-date-pill" class="text-xs font-medium text-ice bg-surface border border-subtle px-3 py-1.5 rounded-lg shrink-0">--/--</span>
+                                </div>
+                                <div id="days-grid" class="grid grid-cols-7 gap-2"></div>
+                            </div>
+
+                            <div class="border-t border-subtle pt-6">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                    <h3 class="text-sm sm:text-base font-semibold text-ice">2. Escolha o Horário</h3>
+                                    <div class="flex items-center gap-3 text-[11px] text-zinc-400">
+                                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-surface border border-subtle"></span> Livre</span>
+                                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-ice"></span> Selecionado</span>
+                                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-zinc-900 border border-zinc-800"></span> Ocupado</span>
+                                    </div>
+                                </div>
+                                <div id="time-slots-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- Resumo & Formulário -->
+                        <div class="lg:col-span-5">
+                            <div class="bg-charcoal border border-subtle rounded-2xl p-5 sm:p-6 sticky top-24">
+                                <h3 class="text-sm sm:text-base font-semibold text-ice mb-4">3. Seus Dados & Confirmação</h3>
+                                <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-4">
+                                    <div>
+                                        <label for="client-name" class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Nome Completo *</label>
+                                        <input type="text" id="client-name" required placeholder="Ex: João Pedro Silva"
+                                            class="w-full bg-surface border border-subtle rounded-xl px-4 py-3 text-sm text-ice placeholder-zinc-500 focus:outline-none focus:border-zinc-400 transition-colors">
+                                    </div>
+                                    <div>
+                                        <label for="client-phone" class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">WhatsApp (com DDD) *</label>
+                                        <input type="tel" id="client-phone" required placeholder="(62) 99999-9999" oninput="maskPhone(this)"
+                                            class="w-full bg-surface border border-subtle rounded-xl px-4 py-3 text-sm text-ice placeholder-zinc-500 focus:outline-none focus:border-zinc-400 transition-colors">
+                                    </div>
+
+                                    <div class="bg-matte border border-subtle rounded-xl p-4 space-y-2.5">
+                                        <div class="flex justify-between items-start gap-3 text-sm">
+                                            <span class="text-zinc-400 shrink-0">Serviços:</span>
+                                            <span id="summary-services" class="text-ice font-medium text-right">Nenhum</span>
+                                        </div>
+                                        <div class="flex justify-between text-sm">
+                                            <span class="text-zinc-400">Data / Hora:</span>
+                                            <span id="summary-datetime" class="text-ice font-medium">--/-- às --:--</span>
+                                        </div>
+                                        <div class="flex justify-between text-sm">
+                                            <span class="text-zinc-400">Duração:</span>
+                                            <span id="summary-duration" class="text-ice font-medium">0 min</span>
+                                        </div>
+                                        <div class="border-t border-subtle pt-2.5 flex justify-between items-center">
+                                            <span class="text-sm font-medium text-zinc-300">Total</span>
+                                            <span id="summary-total" class="text-xl font-bold text-ice">R$ 0,00</span>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" id="btn-submit-booking"
+                                        class="w-full bg-ice hover:bg-zinc-200 text-matte font-semibold py-3.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm cursor-pointer">
+                                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                        Confirmar Agendamento
+                                    </button>
+                                    <p id="booking-reminder-hint" class="text-[11px] text-zinc-500 text-center flex items-center justify-center gap-1.5">
+                                        <i data-lucide="bell-ring" class="w-3 h-3"></i>
+                                        Lembrete programado para 2 horas antes do horário.
+                                    </p>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção 3: Meu Cartão Fidelidade (Conta Individual) -->
+            <section id="fidelidade" class="py-16 scroll-mt-16">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6">
+                    <div class="text-center max-w-xl mx-auto mb-8">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slateMuted mb-1.5">Fidelidade</p>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-ice">Meu Cartão Fidelidade</h2>
+                        <p class="text-zinc-400 text-sm mt-2">
+                            Complete <strong class="text-ice">9 cortes pagos</strong> e o <strong class="text-ice">10º corte é GRÁTIS</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Estado Deslogado: Login / Cadastro Individual do Cliente -->
+                    <div id="client-auth-card" class="max-w-md mx-auto bg-charcoal border border-subtle rounded-3xl p-6 sm:p-8 shadow-xl fade-in">
+                        <div class="flex items-center gap-2 p-1 bg-matte border border-subtle rounded-xl mb-6">
+                            <button type="button" id="client-auth-tab-login" onclick="switchClientAuthTab('login')"
+                                class="flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-ice text-matte transition-colors cursor-pointer">
+                                Entrar na conta
+                            </button>
+                            <button type="button" id="client-auth-tab-register" onclick="switchClientAuthTab('register')"
+                                class="flex-1 py-2 text-xs sm:text-sm font-medium rounded-lg text-zinc-400 hover:text-ice transition-colors cursor-pointer">
+                                Criar conta
+                            </button>
+                        </div>
+
+                        <form id="client-login-form" onsubmit="handleClientLogin(event)" class="space-y-4">
+                            <div>
+                                <label for="login-client-phone" class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">WhatsApp (com DDD)</label>
+                                <input type="tel" id="login-client-phone" required placeholder="(62) 99999-9999" oninput="maskPhone(this)"
+                                    class="w-full bg-surface border border-subtle rounded-xl px-4 py-3 text-sm text-ice placeholder-zinc-500 focus:outline-none focus:border-zinc-400">
+                            </div>
+                            <div>
+                                <label for="login-client-pin" class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Sua senha / PIN (4 dígitos)</label>
+                                <input type="password" id="login-client-pin" required placeholder="••••" maxlength="8"
+                                    class="w-full bg-surface border border-subtle rounded-xl px-4 py-3 text-sm text-ice placeholder-zinc-500 focus:outline-none focus:border-zinc-400">
+                            </div>
+                            <button type="submit" class="w-full bg-ice hover:bg-zinc-200 text-matte font-semibold py-3 rounded-xl transition-colors text-sm cursor-pointer">
+                                Ver meu cartão
+                            </button>
+                            <p class="text-[11px] text-zinc-500 text-center flex items-center justify-center gap-1.5">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                Você permanece conectado neste celular automaticamente.
+                            </p>
+                        </form>
+
+                        <form id="client-register-form" onsubmit="handleClientRegister(event)" class="hidden space-y-4">
+                            <div>
+                                <label for="reg-client-name" class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Seu Nome Completo</label>
+                                <input type="text" id="reg-client-name" required placeholder="Ex: João Pedro"
+                                    class="w-full bg-surface border border-subtle rounded-xl px-4 py-3 text-sm text-ice placeholder-zinc-500 focus:outline-none focus:border-zinc-400">
+                            </div>
+                            <div>
+                                <label for="reg-client-phone" class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">WhatsApp (com DDD)</label>
+                                <input type="tel" id="reg-client-phone" required placeholder="(62) 99999-9999" oninput="maskPhone(this)"
+                                    class="w-full bg-surface border border-subtle rounded-xl px-4 py-3 text-sm text-ice placeholder-zinc-500 focus:outline-none focus:border-zinc-400">
+                            </div>
+                            <div>
+                                <label for="reg-client-pin" class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Crie uma senha / PIN</label>
+                                <input type="password" id="reg-client-pin" required placeholder="Mínimo 4 dígitos" minlength="4" maxlength="8"
+                                    class="w-full bg-surface border border-subtle rounded-xl px-4 py-3 text-sm text-ice placeholder-zinc-500 focus:outline-none focus:border-zinc-400">
+                            </div>
+                            <button type="submit" class="w-full bg-ice hover:bg-zinc-200 text-matte font-semibold py-3 rounded-xl transition-colors text-sm cursor-pointer">
+                                Criar minha conta
+                            </button>
+                            <p class="text-[11px] text-zinc-500 text-center">
+                                Só você terá acesso ao seu próprio cartão fidelidade.
+                            </p>
+                        </form>
+                    </div>
+
+                    <!-- Estado Logado: Cartão Privado do Cliente -->
+                    <div id="client-loyalty-logged" class="hidden max-w-2xl mx-auto loyalty-card rounded-3xl p-6 sm:p-8 fade-in">
+                        <div class="flex items-start justify-between gap-4 mb-6">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-[0.2em] text-slateMuted">Alcides Barbearia • Cartão Pessoal</p>
+                                <h3 id="client-loyalty-name" class="text-xl sm:text-2xl font-bold text-ice mt-1">--</h3>
+                                <p id="client-loyalty-phone" class="text-xs text-zinc-400 mt-0.5">--</p>
+                            </div>
+                            <div class="flex flex-col items-end gap-2">
+                                <span id="client-loyalty-badge" class="px-3.5 py-1.5 rounded-xl bg-matte border border-subtle text-ice font-bold text-base">
+                                    0 / 10
+                                </span>
+                                <button type="button" onclick="handleClientLogout()" class="text-[11px] text-zinc-400 hover:text-ice flex items-center gap-1 transition-colors cursor-pointer">
+                                    <i data-lucide="log-out" class="w-3 h-3"></i> Sair da conta
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="client-loyalty-stamps" class="grid grid-cols-5 gap-3 sm:gap-4 mb-6"></div>
+
+                        <div>
+                            <div class="flex justify-between text-xs text-zinc-400 mb-2">
+                                <span id="client-loyalty-status">Comece agora — 9 cortes pagos e o 10º é GRÁTIS!</span>
+                                <span id="client-loyalty-pct" class="text-ice font-semibold">0%</span>
+                            </div>
+                            <div class="w-full h-2 bg-matte rounded-full overflow-hidden border border-subtle">
+                                <div id="client-loyalty-bar" class="h-full bg-ice rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Rodapé Discreto -->
+        <footer class="border-t border-subtle bg-charcoal/40 py-8">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="scissors" class="w-4 h-4 text-zinc-400"></i>
+                    <span class="text-zinc-300 font-medium">Alcides Barbearia</span>
+                    <span>• Terça a Sábado, 08:00 às 20:00</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span>© 2026 Alcides Barbearia</span>
+                    <button onclick="openAdminLoginView()" class="text-zinc-400 hover:text-ice transition-colors flex items-center gap-1.5 border border-subtle hover:border-zinc-500 px-3 py-1.5 rounded-lg bg-matte cursor-pointer">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        Área do Barbeiro
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 2A: LOGIN DO BARBEIRO (ADM)                                        -->
+    <!-- ======================================================================= -->
+    <div id="view-admin-login" class="hidden min-h-screen flex items-center justify-center p-4 bg-matte">
+        <div class="w-full max-w-md bg-charcoal border border-subtle rounded-3xl p-6 sm:p-8 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-ice text-matte flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg text-ice leading-tight">Área do Barbeiro</h1>
+                        <p class="text-[11px] text-slateMuted uppercase tracking-widest">Alcides Barbearia</p>
+                    </div>
+                </div>
+                <button onclick="backToClientView()" class="text-xs text-zinc-400 hover:text-ice flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-surface transition-colors cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Voltar
+                </button>
+            </div>
+
+            <p class="text-sm text-zinc-400 mb-6">
+                Acesso restrito para gerenciar agendamentos, clientes fiéis e a fila de lembretes.
+            </p>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label for="admin-pin" class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">PIN de Acesso</label>
+                    <input type="password" id="admin-pin" required placeholder="Digite o PIN (padrão: 1234)"
+                        class="w-full bg-surface border border-subtle rounded-xl px-4 py-3 text-sm text-ice placeholder-zinc-500 focus:outline-none focus:border-zinc-400">
+                </div>
+                <button type="submit" class="w-full bg-ice hover:bg-zinc-200 text-matte font-semibold py-3 rounded-xl transition-colors text-sm cursor-pointer">
+                    Entrar no Painel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 2B: PAINEL ADMINISTRATIVO DO BARBEIRO                              -->
+    <!-- ======================================================================= -->
+    <div id="view-admin-dashboard" class="hidden min-h-screen flex flex-col bg-matte">
+        <header class="sticky top-0 z-40 bg-charcoal/95 backdrop-blur-md border-b border-subtle">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-ice text-matte flex items-center justify-center">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-sm sm:text-base text-ice block leading-none">Painel ADM • Alcides</span>
+                        <span class="text-[10px] text-slateMuted uppercase tracking-widest block mt-1">Alcides Barbearia</span>
+                    </div>
+                </div>
+
+                <button onclick="backToClientView()" class="text-xs font-medium text-zinc-300 hover:text-ice bg-surface border border-subtle hover:border-zinc-500 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Sair e Voltar ao Site</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <!-- KPIs -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+                <div class="bg-charcoal border border-subtle rounded-2xl p-5">
+                    <p class="text-xs text-zinc-400 uppercase tracking-wider">Hoje</p>
+                    <p id="kpi-today" class="text-2xl sm:text-3xl font-bold text-ice mt-1">0</p>
+                </div>
+                <div class="bg-charcoal border border-subtle rounded-2xl p-5">
+                    <p class="text-xs text-zinc-400 uppercase tracking-wider">Agendados</p>
+                    <p id="kpi-week" class="text-2xl sm:text-3xl font-bold text-ice mt-1">0</p>
+                </div>
+                <div class="bg-charcoal border border-subtle rounded-2xl p-5">
+                    <p class="text-xs text-zinc-400 uppercase tracking-wider">Faturamento Est.</p>
+                    <p id="kpi-revenue" class="text-2xl sm:text-3xl font-bold text-ice mt-1">R$ 0</p>
+                </div>
+                <div class="bg-charcoal border border-subtle rounded-2xl p-5">
+                    <p class="text-xs text-zinc-400 uppercase tracking-wider">Cortes Grátis</p>
+                    <p id="kpi-free" class="text-2xl sm:text-3xl font-bold text-ice mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- Abas ADM -->
+            <div class="flex flex-wrap gap-2 border-b border-subtle pb-4 mb-6">
+                <button onclick="switchAdminTab('agendamentos')" id="adm-tab-btn-agendamentos" class="adm-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-ice text-matte transition-colors flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="calendar-days" class="w-4 h-4"></i> Agendamentos
+                </button>
+                <button onclick="switchAdminTab('automacao')" id="adm-tab-btn-automacao" class="adm-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-charcoal text-zinc-300 border border-subtle hover:border-zinc-500 transition-colors flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="bell-ring" class="w-4 h-4"></i> Lembretes
+                </button>
+                <button onclick="switchAdminTab('clientes')" id="adm-tab-btn-clientes" class="adm-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-charcoal text-zinc-300 border border-subtle hover:border-zinc-500 transition-colors flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="award" class="w-4 h-4"></i> Clientes & Cartões
+                </button>
+            </div>
+
+            <!-- Aba ADM 1: Agendamentos -->
+            <section id="adm-panel-agendamentos" class="adm-panel space-y-4 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+                    <h2 class="text-lg font-bold text-ice">Fila de Agendamentos</h2>
+                    <select id="adm-filter-status" onchange="renderAdminAppointments()"
+                        class="bg-charcoal border border-subtle rounded-xl px-3 py-2 text-xs text-ice focus:outline-none focus:border-zinc-400 w-fit">
+                        <option value="todos">Todos os status</option>
+                        <option value="pendente">Pendentes</option>
+                        <option value="concluido">Concluídos</option>
+                        <option value="cancelado">Cancelados</option>
+                    </select>
+                </div>
+                <div id="adm-appointments-list" class="space-y-3"></div>
+            </section>
+
+            <!-- Aba ADM 2: Lembretes (Limpa, sem Webhook/JSON) -->
+            <section id="adm-panel-automacao" class="adm-panel hidden space-y-6 fade-in">
+                <div class="bg-charcoal border border-subtle rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-ice">Quando enviar o lembrete?</h2>
+                            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+                                Escolha a regra de disparo dos lembretes para os clientes da barbearia.
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 w-fit">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Regra Ativa
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" id="rule-btn-2h" onclick="setReminderRule('2h')"
+                            class="text-left p-4 rounded-xl border border-ice bg-matte transition-all cursor-pointer">
+                            <p class="text-sm font-bold text-ice flex items-center gap-2">
+                                <i data-lucide="clock" class="w-4 h-4"></i> 2 horas antes (Recomendado)
+                            </p>
+                            <p class="text-xs text-zinc-400 mt-1">Ex: marcou quinta às 14:00, lembra quinta às 12:00.</p>
+                        </button>
+                        <button type="button" id="rule-btn-1d" onclick="setReminderRule('1d')"
+                            class="text-left p-4 rounded-xl border border-subtle bg-matte hover:border-zinc-500 transition-all cursor-pointer">
+                            <p class="text-sm font-bold text-ice flex items-center gap-2">
+                                <i data-lucide="calendar" class="w-4 h-4"></i> 1 dia antes às 18:00
+                            </p>
+                            <p class="text-xs text-zinc-400 mt-1">Ex: marcou quinta às 14:00, lembra quarta às 18:00.</p>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold text-ice mb-3">Fila de Lembretes Programados</h3>
+                    <div id="adm-reminders-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- Aba ADM 3: Clientes & Cartões -->
+            <section id="adm-panel-clientes" class="adm-panel hidden space-y-4 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                    <h2 class="text-lg font-bold text-ice">Clientes & Cartões Fidelidade</h2>
+                    <p class="text-xs text-zinc-400">Clientes com 10/10 selos têm direito a 1 corte grátis.</p>
+                </div>
+                <div id="adm-clients-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal de Confirmação de Agendamento -->
+    <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-charcoal border border-subtle rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl fade-in">
+            <div class="w-14 h-14 rounded-full bg-surface border border-subtle text-ice flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-ice">Agendamento Confirmado!</h3>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1.5">
+                Seu horário está garantido na Alcides Barbearia.
+            </p>
+
+            <div id="booking-modal-details" class="bg-matte border border-subtle rounded-2xl p-4 my-5 text-left text-sm space-y-1.5"></div>
+
+            <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-2xl p-3.5 mb-5 text-left flex items-start gap-2.5">
+                <i data-lucide="bell-ring" class="w-4 h-4 text-emerald-400 mt-0.5 shrink-0"></i>
+                <p id="booking-modal-reminder-info" class="text-xs text-emerald-200 leading-relaxed"></p>
+            </div>
+
+            <button onclick="closeBookingModal()" class="w-full bg-ice hover:bg-zinc-200 text-matte font-semibold py-3 rounded-xl transition-colors text-sm cursor-pointer">
+                Concluir
+            </button>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- SCRIPT PRINCIPAL                                                        -->
+    <!-- ======================================================================= -->
+    <script>
+        const SERVICES = [
+            { id: 'corte', name: 'Corte Degradê / Social', price: 35, duration: 40 },
+            { id: 'barba', name: 'Barba Completa', price: 25, duration: 30 },
+            { id: 'sobrancelha', name: 'Sobrancelha', price: 15, duration: 15 },
+            { id: 'pezinho', name: 'Pezinho / Acabamento', price: 15, duration: 15 },
+            { id: 'combo-cb', name: 'Combo Corte + Barba', price: 55, duration: 60 },
+            { id: 'combo-full', name: 'Combo Completo', price: 65, duration: 75 },
+        ];
+
+        const TIME_SLOTS = [
+            '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
+            '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
+            '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
+            '17:00', '17:30', '18:00', '18:30', '19:00', '19:30'
+        ];
+        const WEEKDAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+        const LS_APPOINTMENTS = 'alcides_appointments_v2';
+        const LS_CLIENTS = 'alcides_clients_v2';
+        const LS_REMINDERS = 'alcides_reminders_v2';
+        const LS_REMINDER_RULE = 'alcides_reminder_rule_v2';
+        const LS_CLIENT_SESSION = 'alcides_client_session_v1';
+        const ADMIN_PIN = '1234';
+
+        let appointments = [];
+        let clientsMap = {};
+        let reminders = [];
+        let reminderRule = localStorage.getItem(LS_REMINDER_RULE) || '2h';
+
+        let selectedServices = ['corte'];
+        let selectedDate = '';
+        let selectedTime = null;
+        let loggedClientPhone = localStorage.getItem(LS_CLIENT_SESSION) || '';
+        function toISO(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        function formatDateBR(iso) {
+            if (!iso) return '--/--/----';
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y}`;
+        }
+        function formatMoney(v) {
+            return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+        function cleanPhone(p) { return (p || '').replace(/\D/g, ''); }
+        function isOpenDay(dayIdx) { return dayIdx >= 2 && dayIdx <= 6; }
+
+        function getNextOpenDate() {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            while (!isOpenDay(d.getDay())) d.setDate(d.getDate() + 1);
+            return toISO(d);
+        }
+
+        function getDayBeforeISO(iso) {
+            const [y, m, d] = iso.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            dt.setDate(dt.getDate() - 1);
+            return toISO(dt);
+        }
+
+        function calculateReminderSchedule(dateISO, timeStr) {
+            if (reminderRule === '1d') {
+                return { date: getDayBeforeISO(dateISO), time: '18:00', label: '1 dia antes' };
+            }
+            const [hh, mm] = (timeStr || '08:00').split(':').map(Number);
+            const [y, m, d] = dateISO.split('-').map(Number);
+            const dt = new Date(y, m - 1, d, hh, mm, 0);
+            dt.setHours(dt.getHours() - 2);
+            return {
+                date: toISO(dt),
+                time: `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`,
+                label: '2 horas antes'
+            };
+        }
+
+        function loadState() {
+            try {
+                appointments = JSON.parse(localStorage.getItem(LS_APPOINTMENTS) || '[]');
+                clientsMap = JSON.parse(localStorage.getItem(LS_CLIENTS) || '{}');
+                reminders = JSON.parse(localStorage.getItem(LS_REMINDERS) || '[]');
+            } catch (e) {
+                appointments = [];
+                clientsMap = {};
+                reminders = [];
+            }
+
+            if (Object.keys(clientsMap).length === 0) {
+                clientsMap = {
+                    '62999991111': { id: '62999991111', name: 'Carlos Eduardo', phone: '62999991111', phoneFormatted: '(62) 99999-1111', pin: '1234', stamps: 9 },
+                    '62999992222': { id: '62999992222', name: 'Marcos Vinícius', phone: '62999992222', phoneFormatted: '(62) 99999-2222', pin: '1234', stamps: 4 }
+                };
+            }
+
+            if (appointments.length === 0) {
+                const openDate = getNextOpenDate();
+                appointments = [
+                    {
+                        id: 'demo-ag-1', name: 'Carlos Eduardo', phone: '62999991111', phoneFormatted: '(62) 99999-1111',
+                        services: ['Corte Degradê / Social'], totalPrice: 35, totalDuration: 40,
+                        date: openDate, time: '10:00', status: 'pendente'
+                    },
+                    {
+                        id: 'demo-ag-2', name: 'Marcos Vinícius', phone: '62999992222', phoneFormatted: '(62) 99999-2222',
+                        services: ['Combo Corte + Barba'], totalPrice: 55, totalDuration: 60,
+                        date: openDate, time: '14:00', status: 'pendente'
+                    }
+                ];
+            }
+
+            if (reminders.length === 0) {
+                reminders = appointments.map(a => {
+                    const sched = calculateReminderSchedule(a.date, a.time);
+                    return {
+                        id: 'rem-' + a.id,
+                        appointmentId: a.id,
+                        clientName: a.name,
+                        phone: a.phone,
+                        phoneFormatted: a.phoneFormatted,
+                        appointmentDate: a.date,
+                        appointmentTime: a.time,
+                        services: a.services,
+                        scheduledForDate: sched.date,
+                        scheduledForTime: sched.time,
+                        ruleLabel: sched.label,
+                        status: 'Agendado'
+                    };
+                });
+            }
+
+            saveState();
+        }
+
+        function saveState() {
+            localStorage.setItem(LS_APPOINTMENTS, JSON.stringify(appointments));
+            localStorage.setItem(LS_CLIENTS, JSON.stringify(clientsMap));
+            localStorage.setItem(LS_REMINDERS, JSON.stringify(reminders));
+        }
+
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const border = type === 'error' ? 'border-red-500/40' : type === 'success' ? 'border-emerald-500/40' : 'border-subtle';
+            const icon = type === 'error' ? 'alert-circle' : type === 'success' ? 'check-circle' : 'info';
+            const iconColor = type === 'error' ? 'text-red-400' : type === 'success' ? 'text-emerald-400' : 'text-ice';
+            toast.className = `pointer-events-auto toast-in bg-charcoal border ${border} rounded-2xl p-4 shadow-2xl flex items-start gap-3`;
+            toast.innerHTML = `
+                <i data-lucide="${icon}" class="w-4 h-4 ${iconColor} mt-0.5 shrink-0"></i>
+                <div class="flex-1 min-w-0">
+                    <h4 class="text-xs font-bold text-ice">${title}</h4>
+                    <p class="text-xs text-zinc-300 mt-0.5 leading-relaxed">${message}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-zinc-500 hover:text-ice cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => { if (toast.parentElement) toast.remove(); }, 5000);
+        }
+
+        function maskPhone(input) {
+            let v = input.value.replace(/\D/g, '').slice(0, 11);
+            if (v.length > 2) v = '(' + v.slice(0, 2) + ') ' + v.slice(2);
+            if (v.length > 10) v = v.slice(0, 10) + '-' + v.slice(10);
+            input.value = v;
+        }
+
+        // Navegação entre Views
+        function openAdminLoginView() {
+            document.getElementById('view-client').classList.add('hidden');
+            document.getElementById('view-admin-dashboard').classList.add('hidden');
+            document.getElementById('view-admin-login').classList.remove('hidden');
+            window.scrollTo({ top: 0 });
+            lucide.createIcons();
+        }
+
+        function backToClientView() {
+            document.getElementById('view-admin-login').classList.add('hidden');
+            document.getElementById('view-admin-dashboard').classList.add('hidden');
+            document.getElementById('view-client').classList.remove('hidden');
+            window.scrollTo({ top: 0 });
+            renderClientAll();
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('admin-pin').value.trim();
+            if (pin !== ADMIN_PIN) {
+                showToast('PIN incorreto', 'Digite o PIN padrão 1234 para acessar.', 'error');
+                return;
+            }
+            document.getElementById('admin-pin').value = '';
+            document.getElementById('view-admin-login').classList.add('hidden');
+            document.getElementById('view-admin-dashboard').classList.remove('hidden');
+            window.scrollTo({ top: 0 });
+            renderAdminAll();
+            showToast('Bem-vindo!', 'Painel ADM liberado.', 'success');
+        }
+
+        // Render Cliente
+        function renderServices() {
+            const grid = document.getElementById('services-grid');
+            grid.innerHTML = SERVICES.map(srv => {
+                const active = selectedServices.includes(srv.id);
+                return `
+                    <button type="button" onclick="toggleService('${srv.id}')"
+                        class="text-left p-5 rounded-2xl border transition-all flex flex-col justify-between gap-4 cursor-pointer ${
+                            active ? 'bg-surface border-ice ring-1 ring-ice/20' : 'bg-charcoal border-subtle hover:border-zinc-500'
+                        }">
+                        <div class="flex items-start justify-between gap-3">
+                            <h3 class="font-semibold text-sm sm:text-base text-ice leading-snug">${srv.name}</h3>
+                            <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                                active ? 'bg-ice border-ice text-matte' : 'border-zinc-600 bg-matte'
+                            }">
+                                ${active ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-subtle">
+                            <span class="text-xs text-zinc-400 flex items-center gap-1.5">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${srv.duration} min
+                            </span>
+                            <span class="font-bold text-base text-ice">${formatMoney(srv.price)}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleService(id) {
+            if (selectedServices.includes(id)) {
+                selectedServices = selectedServices.filter(s => s !== id);
+            } else {
+                selectedServices.push(id);
+            }
+            renderServices();
+            updateSummary();
+        }
+
+        function renderDaysGrid() {
+            const grid = document.getElementById('days-grid');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            let html = '';
+            for (let i = 0; i < 21; i++) {
+                const d = new Date(today);
+                d.setDate(today.getDate() + i);
+                const iso = toISO(d);
+                const dow = d.getDay();
+                const open = isOpenDay(dow);
+                const selected = iso === selectedDate;
+                const labelDay = String(d.getDate()).padStart(2, '0');
+                const labelDow = WEEKDAYS_SHORT[dow];
+
+                if (!open) {
+                    html += `
+                        <button type="button" disabled title="Fechado (Domingo e Segunda)"
+                            class="py-2.5 px-1 rounded-xl border border-subtle/50 bg-matte/70 text-zinc-600 flex flex-col items-center justify-center opacity-50 cursor-not-allowed">
+                            <span class="text-[10px] font-medium uppercase">${labelDow}</span>
+                            <span class="text-sm font-bold leading-tight">${labelDay}</span>
+                            <span class="text-[9px] mt-0.5">Fech.</span>
+                        </button>
+                    `;
+                } else {
+                    html += `
+                        <button type="button" onclick="selectDate('${iso}')"
+                            class="py-2.5 px-1 rounded-xl border transition-all flex flex-col items-center justify-center cursor-pointer ${
+                                selected ? 'bg-ice border-ice text-matte font-bold' : 'bg-surface border-subtle text-ice hover:border-zinc-400'
+                            }">
+                            <span class="text-[10px] uppercase ${selected ? 'text-zinc-700' : 'text-zinc-400'}">${labelDow}</span>
+                            <span class="text-sm font-bold leading-tight">${labelDay}</span>
+                            <span class="text-[9px] mt-0.5 ${selected ? 'text-zinc-700' : 'text-zinc-400'}">Livre</span>
+                        </button>
+                    `;
+                }
+            }
+            grid.innerHTML = html;
+
+            const pill = document.getElementById('selected-date-pill');
+            if (selectedDate) {
+                const [y, m, d] = selectedDate.split('-').map(Number);
+                pill.textContent = `${WEEKDAYS_SHORT[new Date(y, m - 1, d).getDay()]}, ${formatDateBR(selectedDate)}`;
+            }
+        }
+
+        function selectDate(iso) {
+            selectedDate = iso;
+            selectedTime = null;
+            renderDaysGrid();
+            renderTimeSlots();
+        }
+
+        function renderTimeSlots() {
+            const grid = document.getElementById('time-slots-grid');
+            const booked = appointments
+                .filter(a => a.date === selectedDate && a.status !== 'cancelado')
+                .map(a => a.time);
+
+            if (selectedTime && booked.includes(selectedTime)) selectedTime = null;
+
+            grid.innerHTML = TIME_SLOTS.map(t => {
+                const isBooked = booked.includes(t);
+                const isSel = selectedTime === t;
+                if (isBooked) {
+                    return `<button type="button" disabled class="py-2 rounded-xl text-[11px] bg-zinc-900/70 border border-zinc-800/80 text-zinc-600 line-through cursor-not-allowed">${t}</button>`;
+                }
+                return `
+                    <button type="button" onclick="selectTime('${t}')"
+                        class="py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                            isSel ? 'bg-ice border-ice text-matte' : 'bg-surface border-subtle text-ice hover:border-zinc-400'
+                        }">
+                        ${t}
+                    </button>
+                `;
+            }).join('');
+            updateSummary();
+        }
+
+        function selectTime(t) {
+            selectedTime = t;
+            renderTimeSlots();
+        }
+
+        function updateSummary() {
+            const chosen = SERVICES.filter(s => selectedServices.includes(s.id));
+            document.getElementById('summary-services').textContent = chosen.length ? chosen.map(s => s.name).join(', ') : 'Nenhum';
+            document.getElementById('summary-datetime').textContent = `${formatDateBR(selectedDate)} às ${selectedTime || '--:--'}`;
+            document.getElementById('summary-duration').textContent = `${chosen.reduce((a, b) => a + b.duration, 0)} min`;
+            document.getElementById('summary-total').textContent = formatMoney(chosen.reduce((a, b) => a + b.price, 0));
+
+            const hint = document.getElementById('booking-reminder-hint');
+            if (hint) {
+                hint.innerHTML = reminderRule === '2h'
+                    ? '<i data-lucide="bell-ring" class="w-3 h-3"></i> Lembrete programado para 2 horas antes do horário.'
+                    : '<i data-lucide="bell-ring" class="w-3 h-3"></i> Lembrete programado para 1 dia antes às 18:00.';
+            }
+            lucide.createIcons();
+        }
+
+        function handleBookingSubmit(e) {
+            e.preventDefault();
+            if (selectedServices.length === 0) return showToast('Atenção', 'Selecione ao menos um serviço.', 'error');
+            if (!selectedDate) return showToast('Atenção', 'Escolha um dia disponível (Ter–Sáb).', 'error');
+            if (!selectedTime) return showToast('Atenção', 'Escolha um horário livre.', 'error');
+
+            const name = document.getElementById('client-name').value.trim();
+            const phoneFormatted = document.getElementById('client-phone').value.trim();
+            const phone = cleanPhone(phoneFormatted);
+            if (phone.length < 10) return showToast('WhatsApp inválido', 'Informe um número com DDD.', 'error');
+
+            const chosen = SERVICES.filter(s => selectedServices.includes(s.id));
+            const agId = 'ag-' + Date.now();
+            const booking = {
+                id: agId,
+                name,
+                phone,
+                phoneFormatted,
+                services: chosen.map(s => s.name),
+                totalPrice: chosen.reduce((a, b) => a + b.price, 0),
+                totalDuration: chosen.reduce((a, b) => a + b.duration, 0),
+                date: selectedDate,
+                time: selectedTime,
+                status: 'pendente'
+            };
+
+            const sched = calculateReminderSchedule(selectedDate, selectedTime);
+            const reminder = {
+                id: 'rem-' + Date.now(),
+                appointmentId: agId,
+                clientName: name,
+                phone,
+                phoneFormatted,
+                appointmentDate: selectedDate,
+                appointmentTime: selectedTime,
+                services: booking.services,
+                scheduledForDate: sched.date,
+                scheduledForTime: sched.time,
+                ruleLabel: sched.label,
+                status: 'Agendado'
+            };
+
+            appointments.push(booking);
+            reminders.push(reminder);
+            if (!clientsMap[phone]) {
+                clientsMap[phone] = { id: phone, name, phone, phoneFormatted, pin: '1234', stamps: 0 };
+            }
+            saveState();
+
+            selectedTime = null;
+            document.getElementById('booking-form').reset();
+            prefillBookingFormFromSession();
+
+            document.getElementById('booking-modal-details').innerHTML = `
+                <p><span class="text-zinc-400">Cliente:</span> <strong class="text-ice">${booking.name}</strong></p>
+                <p><span class="text-zinc-400">Data e Hora:</span> <strong class="text-ice">${formatDateBR(booking.date)} às ${booking.time}</strong></p>
+                <p><span class="text-zinc-400">Serviços:</span> <span class="text-zinc-200">${booking.services.join(', ')}</span></p>
+                <p><span class="text-zinc-400">Total:</span> <strong class="text-ice">${formatMoney(booking.totalPrice)}</strong></p>
+            `;
+            document.getElementById('booking-modal-reminder-info').innerHTML =
+                `Seu <strong>lembrete</strong> ficou programado para <strong>${formatDateBR(sched.date)} às ${sched.time}</strong> (${sched.label}).`;
+
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderAll();
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function prefillBookingFormFromSession() {
+            const cli = loggedClientPhone ? clientsMap[loggedClientPhone] : null;
+            if (!cli) return;
+            const nameInput = document.getElementById('client-name');
+            const phoneInput = document.getElementById('client-phone');
+            if (nameInput && !nameInput.value) nameInput.value = cli.name;
+            if (phoneInput && !phoneInput.value) phoneInput.value = cli.phoneFormatted || cli.phone;
+        }
+
+        function switchClientAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('client-login-form').classList.toggle('hidden', !isLogin);
+            document.getElementById('client-register-form').classList.toggle('hidden', isLogin);
+            document.getElementById('client-auth-tab-login').className = isLogin
+                ? 'flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-ice text-matte transition-colors cursor-pointer'
+                : 'flex-1 py-2 text-xs sm:text-sm font-medium rounded-lg text-zinc-400 hover:text-ice transition-colors cursor-pointer';
+            document.getElementById('client-auth-tab-register').className = !isLogin
+                ? 'flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-ice text-matte transition-colors cursor-pointer'
+                : 'flex-1 py-2 text-xs sm:text-sm font-medium rounded-lg text-zinc-400 hover:text-ice transition-colors cursor-pointer';
+        }
+
+        function handleClientLogin(e) {
+            e.preventDefault();
+            const phoneFormatted = document.getElementById('login-client-phone').value.trim();
+            const phone = cleanPhone(phoneFormatted);
+            const pin = document.getElementById('login-client-pin').value.trim();
+            const cli = clientsMap[phone];
+
+            if (!cli) {
+                return showToast('Conta não encontrada', 'Clique em "Criar conta" para fazer seu cadastro.', 'error');
+            }
+            if ((cli.pin || '1234') !== pin) {
+                return showToast('Senha / PIN incorreto', 'Confira seu PIN e tente novamente.', 'error');
+            }
+
+            loggedClientPhone = phone;
+            localStorage.setItem(LS_CLIENT_SESSION, phone);
+            document.getElementById('client-login-form').reset();
+            prefillBookingFormFromSession();
+            renderClientLoyalty();
+            showToast('Bem-vindo!', `Olá, ${cli.name}. Sua conta ficará conectada.`, 'success');
+        }
+
+        function handleClientRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-client-name').value.trim();
+            const phoneFormatted = document.getElementById('reg-client-phone').value.trim();
+            const phone = cleanPhone(phoneFormatted);
+            const pin = document.getElementById('reg-client-pin').value.trim();
+
+            if (phone.length < 10) {
+                return showToast('WhatsApp inválido', 'Informe um número com DDD.', 'error');
+            }
+            if (clientsMap[phone]) {
+                return showToast('Já cadastrado', 'Esse WhatsApp já possui conta. Use "Entrar na conta".', 'error');
+            }
+
+            clientsMap[phone] = { id: phone, name, phone, phoneFormatted, pin, stamps: 0 };
+            saveState();
+
+            loggedClientPhone = phone;
+            localStorage.setItem(LS_CLIENT_SESSION, phone);
+            document.getElementById('client-register-form').reset();
+            prefillBookingFormFromSession();
+            renderClientLoyalty();
+            renderAdminAll();
+            showToast('Conta criada!', 'Seu cartão fidelidade pessoal já está pronto.', 'success');
+        }
+
+        function handleClientLogout() {
+            loggedClientPhone = '';
+            localStorage.removeItem(LS_CLIENT_SESSION);
+            renderClientLoyalty();
+            showToast('Você saiu da conta', 'Entre novamente quando quiser ver seu cartão.', 'info');
+        }
+
+        function renderClientLoyalty() {
+            const authCard = document.getElementById('client-auth-card');
+            const loggedCard = document.getElementById('client-loyalty-logged');
+            const cli = loggedClientPhone ? clientsMap[loggedClientPhone] : null;
+
+            if (!cli) {
+                authCard.classList.remove('hidden');
+                loggedCard.classList.add('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            authCard.classList.add('hidden');
+            loggedCard.classList.remove('hidden');
+
+            const stamps = Math.min(cli.stamps || 0, 10);
+            const pct = Math.round((stamps / 10) * 100);
+
+            document.getElementById('client-loyalty-name').textContent = cli.name;
+            document.getElementById('client-loyalty-phone').textContent = cli.phoneFormatted || cli.phone;
+            document.getElementById('client-loyalty-badge').textContent = `${stamps} / 10`;
+            document.getElementById('client-loyalty-pct').textContent = `${pct}%`;
+            document.getElementById('client-loyalty-bar').style.width = `${pct}%`;
+            document.getElementById('client-loyalty-status').textContent =
+                stamps >= 10 ? 'Cartão completo! Corte GRÁTIS liberado.' :
+                stamps === 9 ? 'Falta apenas 1 corte pago — o próximo é GRÁTIS!' :
+                `Faltam ${9 - stamps} corte(s) pago(s) para ganhar o 10º grátis.`;
+
+            let html = '';
+            for (let i = 1; i <= 10; i++) {
+                const filled = i <= stamps;
+                const isFree = i === 10;
+                if (filled) {
+                    html += `
+                        <div class="aspect-square rounded-full stamp-filled flex flex-col items-center justify-center">
+                            <i data-lucide="${isFree ? 'gift' : 'check'}" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]"></i>
+                            <span class="text-[9px] font-bold mt-0.5">${isFree ? 'Grátis' : i}</span>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="aspect-square rounded-full bg-matte border ${isFree ? 'border-zinc-400 border-dashed' : 'border-subtle border-dashed'} flex flex-col items-center justify-center text-zinc-500">
+                            <i data-lucide="${isFree ? 'gift' : 'scissors'}" class="w-3.5 h-3.5 ${isFree ? 'text-zinc-300' : 'opacity-40'}"></i>
+                            <span class="text-[9px] mt-0.5 ${isFree ? 'text-zinc-200' : ''}">${isFree ? 'Grátis' : i}</span>
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById('client-loyalty-stamps').innerHTML = html;
+            lucide.createIcons();
+        }
+
+        // Render ADM
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.adm-panel').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`adm-panel-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('.adm-tab-btn').forEach(btn => {
+                btn.className = 'adm-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-charcoal text-zinc-300 border border-subtle hover:border-zinc-500 transition-colors flex items-center gap-2 cursor-pointer';
+            });
+            const active = document.getElementById(`adm-tab-btn-${tab}`);
+            if (active) active.className = 'adm-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-ice text-matte transition-colors flex items-center gap-2 cursor-pointer';
+            lucide.createIcons();
+        }
+
+        function setReminderRule(rule) {
+            reminderRule = rule;
+            localStorage.setItem(LS_REMINDER_RULE, rule);
+            updateReminderRuleButtons();
+            updateSummary();
+            showToast(
+                'Regra atualizada',
+                rule === '2h' ? 'Novos lembretes serão marcados para 2 horas antes.' : 'Novos lembretes serão marcados para 1 dia antes às 18:00.',
+                'success'
+            );
+        }
+
+        function updateReminderRuleButtons() {
+            const btn2h = document.getElementById('rule-btn-2h');
+            const btn1d = document.getElementById('rule-btn-1d');
+            if (!btn2h || !btn1d) return;
+            btn2h.className = reminderRule === '2h'
+                ? 'text-left p-4 rounded-xl border border-ice bg-matte transition-all cursor-pointer'
+                : 'text-left p-4 rounded-xl border border-subtle bg-matte hover:border-zinc-500 transition-all cursor-pointer';
+            btn1d.className = reminderRule === '1d'
+                ? 'text-left p-4 rounded-xl border border-ice bg-matte transition-all cursor-pointer'
+                : 'text-left p-4 rounded-xl border border-subtle bg-matte hover:border-zinc-500 transition-all cursor-pointer';
+        }
+
+        function adminCompleteBooking(id) {
+            const ag = appointments.find(a => a.id === id);
+            if (!ag || ag.status === 'concluido') return;
+            ag.status = 'concluido';
+            if (!clientsMap[ag.phone]) {
+                clientsMap[ag.phone] = { id: ag.phone, name: ag.name, phone: ag.phone, phoneFormatted: ag.phoneFormatted, stamps: 0 };
+            }
+            clientsMap[ag.phone].stamps = Math.min(10, (clientsMap[ag.phone].stamps || 0) + 1);
+            saveState();
+            showToast('Concluído & Carimbado', `+1 selo para ${ag.name} (${clientsMap[ag.phone].stamps}/10).`, 'success');
+            renderAll();
+        }
+
+        function adminCancelBooking(id) {
+            const ag = appointments.find(a => a.id === id);
+            if (!ag) return;
+            ag.status = 'cancelado';
+            saveState();
+            showToast('Horário liberado', `Agendamento de ${ag.name} cancelado.`, 'info');
+            renderAll();
+        }
+
+        function adminRedeemFreeCut(phone) {
+            if (!clientsMap[phone]) return;
+            clientsMap[phone].stamps = 0;
+            saveState();
+            showToast('Corte Grátis Resgatado', `Cartão de ${clientsMap[phone].name} zerado (0/10).`, 'success');
+            renderAll();
+        }
+
+        function renderAdminAppointments() {
+            const statusFilter = document.getElementById('adm-filter-status').value;
+            let list = [...appointments].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+            if (statusFilter !== 'todos') list = list.filter(a => a.status === statusFilter);
+
+            const container = document.getElementById('adm-appointments-list');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="bg-charcoal border border-subtle rounded-2xl p-8 text-center text-sm text-zinc-400">Nenhum agendamento encontrado.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(a => `
+                <div class="bg-charcoal border border-subtle rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-surface border border-subtle rounded-xl px-3 py-2 text-center min-w-[74px] shrink-0">
+                            <span class="block text-[11px] text-zinc-400">${formatDateBR(a.date).slice(0, 5)}</span>
+                            <span class="block font-bold text-sm text-ice">${a.time}</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm sm:text-base text-ice">${a.name} <span class="text-xs font-normal text-zinc-400">${a.phoneFormatted}</span></h4>
+                            <p class="text-xs text-zinc-400 mt-0.5">${a.services.join(', ')} • <strong class="text-ice">${formatMoney(a.totalPrice)}</strong></p>
+                            <span class="inline-block mt-1.5 text-[11px] font-semibold ${
+                                a.status === 'concluido' ? 'text-emerald-400' : a.status === 'cancelado' ? 'text-red-400' : 'text-zinc-300'
+                            }">
+                                ${a.status === 'concluido' ? 'Concluído (+1 Selo)' : a.status === 'cancelado' ? 'Cancelado' : 'Pendente'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        ${a.status === 'pendente' ? `
+                            <button onclick="adminCompleteBooking('${a.id}')" class="bg-ice hover:bg-zinc-200 text-matte text-xs font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i> Concluir & Carimbar
+                            </button>
+                            <button onclick="adminCancelBooking('${a.id}')" class="bg-surface hover:bg-red-500/15 text-zinc-300 hover:text-red-400 border border-subtle hover:border-red-500/30 text-xs font-medium px-3.5 py-2 rounded-xl transition-colors cursor-pointer">
+                                Cancelar
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderAdminReminders() {
+            const container = document.getElementById('adm-reminders-list');
+            if (reminders.length === 0) {
+                container.innerHTML = `<div class="bg-charcoal border border-subtle rounded-2xl p-6 text-center text-sm text-zinc-400">Nenhum lembrete na fila.</div>`;
+                return;
+            }
+            container.innerHTML = reminders.map(r => {
+                const msg = `Olá ${r.clientName}! Lembrete da Alcides Barbearia: seu horário é ${formatDateBR(r.appointmentDate)} às ${r.appointmentTime}.`;
+                const waUrl = `https://wa.me/55${cleanPhone(r.phone)}?text=${encodeURIComponent(msg)}`;
+                return `
+                    <div class="bg-charcoal border border-subtle rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold text-sm text-ice">${r.clientName}</span>
+                                <span class="text-xs text-zinc-400">${r.phoneFormatted || r.phone}</span>
+                                <span class="text-[11px] px-2.5 py-0.5 rounded-full border bg-matte text-zinc-300 border-subtle">${r.status}</span>
+                            </div>
+                            <p class="text-xs text-zinc-400 mt-1">Corte: ${formatDateBR(r.appointmentDate)} às ${r.appointmentTime} (${Array.isArray(r.services) ? r.services.join(', ') : r.services})</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                            <div class="text-xs bg-matte border border-subtle rounded-xl px-3 py-2 text-zinc-300">
+                                Lembrete: <strong class="text-ice">${formatDateBR(r.scheduledForDate)} às ${r.scheduledForTime}</strong>
+                            </div>
+                            <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+                                class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Enviar
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderAdminClients() {
+            const list = Object.values(clientsMap).sort((a, b) => (b.stamps || 0) - (a.stamps || 0));
+            const container = document.getElementById('adm-clients-list');
+            container.innerHTML = list.map(c => {
+                const isFree = (c.stamps || 0) >= 10;
+                return `
+                    <div class="bg-charcoal border ${isFree ? 'border-ice/50' : 'border-subtle'} rounded-2xl p-5 flex flex-col justify-between gap-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="font-bold text-base text-ice">${c.name}</h4>
+                                <p class="text-xs text-zinc-400">${c.phoneFormatted || c.phone}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isFree ? 'bg-ice text-matte' : 'bg-surface border border-subtle text-ice'}">
+                                ${c.stamps || 0}/10
+                            </span>
+                        </div>
+                        ${isFree ? `
+                            <div class="flex items-center justify-between gap-2 pt-3 border-t border-subtle">
+                                <span class="text-xs font-semibold text-emerald-400">Corte Grátis Liberado!</span>
+                                <button onclick="adminRedeemFreeCut('${c.phone}')" class="bg-ice hover:bg-zinc-200 text-matte text-xs font-semibold px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer">
+                                    Resgatar Grátis
+                                </button>
+                            </div>
+                        ` : `
+                            <p class="text-xs text-zinc-500 pt-3 border-t border-subtle">
+                                Faltam ${Math.max(0, 9 - (c.stamps || 0))} corte(s) pago(s) para o 10º grátis.
+                            </p>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAdminAll() {
+            const todayISO = toISO(new Date());
+            const active = appointments.filter(a => a.status !== 'cancelado');
+            document.getElementById('kpi-today').textContent = active.filter(a => a.date === todayISO).length;
+            document.getElementById('kpi-week').textContent = active.length;
+            document.getElementById('kpi-revenue').textContent = formatMoney(active.reduce((s, a) => s + Number(a.totalPrice || 0), 0));
+            document.getElementById('kpi-free').textContent = Object.values(clientsMap).filter(c => (c.stamps || 0) >= 10).length;
+
+            updateReminderRuleButtons();
+            renderAdminAppointments();
+            renderAdminReminders();
+            renderAdminClients();
+        }
+
+        function renderClientAll() {
+            renderServices();
+            renderDaysGrid();
+            renderTimeSlots();
+            prefillBookingFormFromSession();
+            renderClientLoyalty();
+        }
+
+        function renderAll() {
+            renderClientAll();
+            renderAdminAll();
+            lucide.createIcons();
+        }
+
+        window.onload = function() {
+            selectedDate = getNextOpenDate();
+            loadState();
+            renderAll();
+        };
+    </script>
+</body>
+</html>
